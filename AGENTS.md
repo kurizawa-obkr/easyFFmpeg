@@ -1,33 +1,73 @@
-# easyFFmpeg 工作区底层提示词
+# easyFFmpeg 项目级提示词
 
-本文件是项目级 `AGENTS.md`，会被 DeepSeek Harness 作为工作区指令自动加载。`README.md` 现在是面向最终用户的说明；下方保留原 README 的技术档案。原 README 中与本节“当前实现事实”冲突的 UI、上传、默认值、许可证和启动流程描述，以本节为准。
+本文件是 DeepSeek Harness 工作区级 `AGENTS.md`，作为项目底层提示词自动加载。内容按工程协作、界面、上传队列、文件名、媒体工具、版本发布分类；`README.md` 面向最终用户。文末保留原 README 技术档案，原文档中与这些分类规范冲突的 UI/流程描述以本文件为准。
 
-## 工作约定
+## 工程与协作约定
 
-- 当前项目根目录：`C:\Users\Min_Zi_LRC\Desktop\Projects\easyFFmpeg`。
-- 修改 `client/src` 或 `server/src` 后必须重新构建；前端至少运行 `npm --workspace client run build`，涉及服务端时运行 `npm run build`。
-- 未经用户明确要求，不启动测试服务器，也不运行会占用端口的验收脚本；构建通过后由用户刷新页面验证。
-- 用户偏好：优先使用最省 token 的执行方式；界面改动要同时保持顶栏高度、Logo 和分项位置稳定。
-- 面向用户的 `README.md` 只放使用方法、格式支持、常见问题和许可说明；API、验收脚本、内部数据结构等技术细节维护在本文件。
-- 项目为本地离线工具，不引入遥测；GitHub 外链只用于作者和开源署名。
+- 项目根目录：`C:\Users\Min_Zi_LRC\Desktop\Projects\easyFFmpeg`；要求 Node.js 20+。
+- 修改 `client/src` 或 `server/src` 后必须重新构建：前端用 `npm --workspace client run build`，服务端用 `npm run build`，整体用 `npm run build`。
+- 未经用户明确要求，不启动测试服务器、不运行占用端口的验收脚本；构建通过后由用户刷新页面验证。
+- 执行方式优先最省 token；保持顶栏高度、Logo 和三个分项位置稳定，避免布局跳变。
+- `README.md` 只放使用方法、格式支持、常见问题和许可说明；API、数据结构、验收脚本、内部设计留在本文件。
+- 项目是本地离线工具，不引入遥测；GitHub 外链只用于作者、项目许可证和开源署名。
 
-## 当前实现事实（优先于旧 README）
+## 界面与顶栏规范
 
-- 产品显示版本：`v0.1.0 Alpha`；作者：Obanazawa Kuri（https://github.com/kurizawa-obkr）；项目许可证：MIT，根目录 `LICENSE` 为完整文本。
-- 顶栏为纯白 BANNER，始终三列：左侧 Logo + `easyFFmpeg` 标题，中间 `音频 / 视频 / 图片` 三个分项，右侧灰色版本号 + “关于”药丸。
-- 顶栏不随横竖屏切换列结构；左右内边距、Tab 间距使用连续流体值，Logo 和分项位置不跳变。主内容区在 848px 以下单列、848px 及以上左右双栏。
-- 字体：标题 `LXGW Bright Medium Italic`，Logo `LXGW Bright` 粗斜体；除标题/Logo 外 UI 使用 `Sarasa UI SC`，文件参数摘要和输出文件名模板/预览使用 `Sarasa Fixed SC`；除标题/Logo 外均为标准字重。除输入框、文本域、下拉框、可编辑区域外，页面文字不可选择。
-- “关于”面板支持悬浮、聚焦、点击打开，外部点击和 Escape 关闭；包含版权、MIT 许可证链接、按分类并按名称首字母排序的开源项目链接。原 README 的“关于占位”已过时。
-- 三个 Tab 独立队列、独立操作和参数、独立进度；Tab 圆点为六态（空闲/工作/完成未查看、已查看/错误未查看、已查看），工作状态为深蓝到浅蓝呼吸；文件数包含待处理文件。
-- 每个 Tab 只有一个总进度条，不再有当前文件卡片、提交/完成计数卡片或不确定进度条；错误/警告以红/黄文字显示在进度提示下方。上传失败警告显示在文件列表内，不是独立卡片。
-- 上传最多 4 个并发；上传响应直接附带可用操作，不再额外请求 operations。任一 Tab 处理中仍可上传其它 Tab 文件，只有当前上传批次未完成时禁用上传按钮；同一处理中 Tab 的新文件进入 `pending`，队列顶部显示“下一批”提示，当前批次结束后自动转入下一批，仍需用户确认参数后点击开始。
-- 进度显示使用最近批次进度下限，上传/转入下一批不会降低当前进度；只有用户提交新批次时清零。只有当前 Tab 无内容且没有处理/提交时，首个上传文件才自动切 Tab。
-- 输出文件名：音频默认 `%album artist% - %title%`；视频和图片默认 `%filename%`（文件原名）。旧配置中的视频/图片 `%album artist% - %title%` 会自动迁移。输出文件名区域不再有独立卡片。
-- 操作兼容冲突：所有文件先上传；参数菜单顶部用红色卡片列出当前操作不支持的文件，提交时逐文件拦截，兼容文件正常处理。
-- 当前操作：`audio.convert`（音频格式转换，源含常见音频及部分视频容器）、`audio.extract`（视频音轨提取）、`video.remove-audio`（去除音轨）、`audio.unlock`（本地解密 NCM/QMC/KGM/KWM）、`image.convert`（图片格式转换）、`image.upscale`（waifu2x 超分，支持白边裁剪、GPU/CPU、TTA）。
-- 启动器 `scripts/launch.mjs` 只启动已构建的服务并打开浏览器，不会自动执行 `npm install` 或 `npm run build`；首次使用/移动项目后需安装依赖并构建。快捷方式 `easyFFmpeg.lnk` 含本机绝对路径，移动项目后用 `scripts/create-shortcut.ps1` 重建。旧 README 中“启动器会自动安装/构建”的描述已过时。
-- 内置 Windows x64 工具：FFmpeg/ffprobe 9.0.2（GPL-3.0）、waifu2x-ncnn-vulkan 20250915（MIT）、MusicKey CLI 1.0.0（MIT）；字体 LXGW Bright、Sarasa UI SC / Sarasa Fixed SC（SIL OFL 1.1）来自系统安装。
-- 旧 README 的截图、关于占位、左栏 Tab、旧配色/分隔线、旧上传串行流程和测试说明仅作历史参考；实现以本文件与当前源码为准。
+- 顶栏是纯白 Banner，始终三列：左 Logo + `easyFFmpeg` 标题，中间 `音频 / 视频 / 图片`，右侧灰色版本号 + “关于”药丸。顶栏列结构不随横竖屏切换；左右内边距和 Tab 间距使用连续流体值。
+- 主内容区 848px 以下单列、848px 及以上左右双栏；左侧队列，右侧总进度 + 操作/参数。
+- 浏览器标签页和 Windows 快捷方式图标均使用 Logo：`client/public/favicon.ico`（`index.html` 以 `/favicon.ico` 引用）、`client/public/favicon.svg` 源文件、根目录 `easyFFmpeg.ico`。图标为白底、青色圆形边框、深青色 `ff`。
+- 标题：`LXGW Bright Medium Italic`；Logo：`LXGW Bright` 粗斜体。除标题/Logo 外 UI 使用 `Sarasa UI SC`，文件参数摘要及输出文件名模板/预览使用 `Sarasa Fixed SC`；除标题/Logo 外为标准字重 400。
+- 除输入框、文本域、下拉框、可编辑区域外，页面文字不可选择。文本框选中文字使用深青色背景 `teal-900`、白色文字。
+- 版本号位于“关于”左侧，灰色，内容 `v0.1.0 Alpha`，比默认位置左移 5px；极窄视口（<360px）隐藏版本号避免挤压。
+- “关于”药丸文字和边框使用 `var(--cyan-600)`（与“总进度”角标一致）；悬浮命中区域只包裹版本号和按钮，不覆盖顶栏右侧空白。
+- 三个分项按钮悬浮时变浅灰；选中项保持高亮色。Tab 文件数包含待处理文件。
+- 关于面板：支持鼠标悬浮、键盘聚焦和点击打开；面板为圆角矩形，定位在按钮下方，窄屏不溢出，内容在卡片内部滚动，滚动条不贴卡片边缘。面板支持外部点击与 Escape 关闭，访问链接可点击。
+- 关于面板内容：版权 `© 2026 Obanazawa Kuri`（链接作者 GitHub）；许可证显示 `MIT License`（链接 MIT 许可证页），作者署名下方不再显示 `github.com/kurizawa-obkr`。所有开源项目名称直接链接到其 GitHub 页面；开源列表按“媒体处理 / 字体 / 前端 / 后端 / 运行时”分类，分类内按名称首字母不区分大小写排序。已删除底部的完整许可证说明段及其分隔线。
+- 关于面板字体列表包含 LXGW Bright、Sarasa Fixed SC、Sarasa UI SC；许可证分别 SIL OFL 1.1。
+- 操作卡片：未选中圆形边框与选中勾边框统一 `var(--cyan-500)`；选中勾为白底 + 青色圆边 + 青色 ✓；右上角“可用操作数”改为白底、青色边框的圆形徽标。操作卡片悬浮背景为白色；“移除”按钮悬浮与主按钮一致（`cyan-500/80` 背景、白色文字）。
+- 参数控件：下拉框隐藏原生箭头，使用与数值微调框相同的灰色上下双三角箭头，位置对齐微调箭头；原生下拉箭头不显示。布尔参数隐藏原生复选框，使用与操作卡片选中勾一致的圆形：白底、青色圆边、青色 ✓；未选中为空圆。
+- 参数调整卡片的上、下分隔线等宽（均相对卡片内缩相同距离），颜色统一 `cyan-200`。
+- 输出文件名区域不再有独立卡片；字段直接放在表单中，保留纯间距和原有字段。
+- 上述为对话中已确认的界面决策；未来修改不要回退这些行为，除非用户明确要求。
+
+## 上传、队列与进度
+
+- 三个 Tab 独立队列、独立操作/参数、独立进度；音频、视频、图片可同时处理。
+- Tab 状态圆点六态：空闲灰、工作中蓝（深蓝到浅蓝呼吸）、完成未查看/已查看、错误未查看/已查看；工作圆点呼吸周期 2 秒。文件计数包含待处理文件。
+- 每个 Tab 只保留一个总进度条；当前文件卡片、提交/完成计数卡片、不确定进度条均已移除。错误/警告以红/黄文字列在进度提示下方，保留内容。上传失败警告显示在文件列表内，不是独立卡片。
+- 上传最多 4 个并发；`/api/upload` 响应直接附带可用操作，避免二次请求 operations。已经存在处理中 Tab 时仍可上传其它 Tab；只有当前上传批次未完成时禁用上传按钮。
+- 同一处理中 Tab 新上传文件进入 `pending`，在队列顶部显示“下一批”提示；当前批次结束后自动转入文件列表，仍需用户确认参数并点击开始。待处理文件数计入 Tab 徽标。
+- 进度条使用最近批次进度下限；上传/转入下一批不会降低显示进度，只有用户提交新批次时清零。只有当前 Tab 无内容且没有处理/提交时，首个上传文件才自动切换 Tab。
+- 所有文件先上传；参数区顶部用红色卡片列出当前操作不支持的文件；提交时逐文件拦截，兼容文件正常处理。错误/警告与拦截信息均需保留。
+- 完成文件自动触发浏览器下载；队列中未处理文件可用“移除”删除；处理中不允许移除。
+
+## 输出文件名
+
+- 音频默认 `%album artist% - %title%`；视频、图片默认 `%filename%`（文件原名）。旧配置中的视频/图片旧默认模板自动迁移为 `%filename%`；服务端省略模板时也按媒体类型选择默认值。
+- 支持 `%album artist%`、`%title%`、`%artist%`、`%album%`、`%filename%` 等占位符；缺失标签回退源文件名；扩展名按目标格式自动追加；批量预览取当前 Tab 第一个兼容文件，其余文件逐个渲染。
+- 帮助文字需明确区分音频与视频/图片的默认模板。
+
+## 媒体操作与工具
+
+- 当前操作：`audio.convert`（音频格式转换）、`audio.extract`（视频音轨提取）、`video.remove-audio`（去除音轨）、`audio.unlock`（本地解密 NCM/QMC/KGM/KWM）、`image.convert`（图片格式转换）、`image.upscale`（waifu2x 超分）。
+- 音频/视频/图片功能互不阻塞；格式不兼容文件逐文件拦截。加密音频只处理用户合法持有或有权使用的本地文件。
+- 内置 Windows x64 工具：FFmpeg/ffprobe 9.0.2（GPL-3.0）、waifu2x-ncnn-vulkan 20250915（MIT）、MusicKey CLI 1.0.0（MIT）；模型随发行版提供。waifu2x 支持白边裁剪（RGB ≥ 240）、GPU/CPU 回退、TTA。
+- 字体 LXGW Bright、Sarasa UI SC、Sarasa Fixed SC 使用系统安装字体。
+
+## 版本、仓库与发布
+
+- 产品版本：`v0.1.0 Alpha`；作者：Obanazawa Kuri（https://github.com/kurizawa-obkr）；项目许可证 MIT（根目录 `LICENSE`）。
+- 远程仓库：`https://github.com/kurizawa-obkr/easyFFmpeg`；分支 `main`；Git 对象格式 SHA-256（不是 SHA-1）。已创建版本标签 `v0.1.0-alpha`，提交信息含 `v0.1.0 Alpha`。
+- 大文件通过 Git LFS 管理：`server/bin/win32-x64/**/*.exe`、`*.dll`、`*.bin` 走 LFS；不要把这些文件作为普通 Git 对象提交。
+- `README.md` 是面向最终用户的说明；原 README 已归档在本文件末尾。`AGENTS.md` 是项目级底层提示词。
+- 启动器 `scripts/launch.mjs` 只检查并启动已构建服务，不会自动执行 `npm install` / `npm run build`；快捷方式 `easyFFmpeg.lnk` 绑定本机绝对路径，移动目录后用 `scripts/create-shortcut.ps1` 重建；重建脚本的 `IconLocation` 使用根目录 `easyFFmpeg.ico`。
+- 构建产物 `dist/`、临时文件、`node_modules/`、测试产物和 npm 缓存不提交。
+- 项目更新后需重新 `npm install` / `npm run build`；关闭启动器窗口会停止服务，不做跨重启任务恢复。
+
+## 构建与验收
+
+- 组件/服务端源码变更后至少重新构建受影响 workspace；交付前清理暂存错误，但不要擅自启动测试服务器。
+- 旧 README 中的 API、验收脚本、测试命令和目录结构仍可作为技术档案参考；涉及当前 UI/上传/默认值/许可证时以本文件分类规范为准。
 
 ## 原始 README 技术档案
 

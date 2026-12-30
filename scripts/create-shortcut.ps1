@@ -12,6 +12,7 @@ if (-not (Test-Path $launchScript)) {
 }
 
 $node = (Get-Command node -ErrorAction Stop).Source
+$iconPath = Join-Path $root 'easyFFmpeg.ico'
 $shell = New-Object -ComObject WScript.Shell
 $shortcut = $shell.CreateShortcut($shortcutPath)
 $shortcut.TargetPath = $node
@@ -19,7 +20,11 @@ $shortcut.Arguments = '"' + $launchScript + '"'
 $shortcut.WorkingDirectory = $root
 $shortcut.WindowStyle = 1
 $shortcut.Description = 'easyFFmpeg - start local service and open browser'
-$shortcut.IconLocation = "$node,0"
+if (Test-Path -LiteralPath $iconPath) {
+  $shortcut.IconLocation = "$iconPath,0"
+} else {
+  $shortcut.IconLocation = "$node,0"
+}
 $shortcut.Save()
 
 Write-Host "Created: $shortcutPath"
