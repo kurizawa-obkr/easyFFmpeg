@@ -1,0 +1,32 @@
+{
+  "name": "easy-ffmpeg",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "最小化 FFmpeg Web GUI：多文件按音频/视频/图片分 Tab 批处理，支持加密音频解密、APE、音轨 copy/convert 与 waifu2x 超分",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c cyan,magenta \"npm --workspace server run dev\" \"npm --workspace client run dev\"",
+    "launch": "node scripts/launch.mjs",
+    "build": "npm --workspace server run build && npm --workspace client run build",
+    "start": "npm --workspace server run start",
+    "start:prod": "npm --workspace server run start:prod",
+    "typecheck": "npm --workspace server run typecheck && npm --workspace client run typecheck",
+    "fixtures": "node scripts/make-fixtures.mjs",
+    "test:acceptance": "node scripts/acceptance.mjs",
+    "test:image": "node scripts/image-acceptance.mjs",
+    "test:tabs": "node scripts/tabs-acceptance.mjs",
+    "test:unlock": "node scripts/unlock-acceptance.mjs",
+    "test:unlock-ui": "node scripts/unlock-ui-acceptance.mjs",
+    "test:extension": "node scripts/extension-acceptance.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

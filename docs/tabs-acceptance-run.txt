@@ -1,0 +1,24 @@
+  PASS 左右分栏、左栏结构、关于按钮与文本清理: {"hasLeft":true,"hasRight":true,"columns":true,"hasTabs":true,"hasUpload":true,"progress":"0","progressBeforeParams":true,"about":"关于","clearAll":false,"hero":false,"footer":false}
+  PASS 三色配色、描边、阴影与极简 Tab: {"equalWidth":true,"background":"rgba(0, 0, 0, 0)","paddingTop":14,"paddingBottom":14,"font":14,"underlineColor":"rgb(19, 78, 74)","underlineWidth":40.109375,"tabWidth":124,"idleDots":0,"body":"rgb(255, 255, 255)","cardBorderColor":"rgb(6, 182, 212)","cardBorderWidth":"1px","cardShadow":"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(13, 148, 136, 0.08) 0px 2px 8px 0px","tabBarBorderColor":"rgb(165, 243, 252)","avatarBorderColor":"rgb(255, 255, 255)","avatarBorderWidth":"3px","avatarShadow":"rgba(13, 148, 136, 0.18) 0px 4px 16px 0px"}
+  PASS 混合类型按音频/视频/图片分 Tab，非法 .txt 被拦截: {"counts":{"audio":1,"video":1,"image":2}}
+  PASS 音频/图片批次独立并发，Tab 状态圆点正确: {"audio":"done","image":"working","video":"idle"}
+  PASS 图片 Tab 总进度 100%，完成后自动下载且尺寸正确: {"dimensions":["1024x1024","2048x1536"],"downloads":["image-photo.png","image-upscale.png","source.wav"]}
+  PASS 音频 Tab 总进度 100%，输出信息与自动下载正确: {"codec":"pcm_s16le"}
+  PASS 视频 Tab 独立完成音轨提取并自动下载: {"codec":"aac"}
+  PASS 同一 Tab 内 PNG 正常转换并自动下载、BMP 类型错误被拦截: {"blocked":true,"downloads":["image-photo.png"]}
+  PASS 拖放多个文件进入同一 Tab: {"files":["drop-a.png","drop-b.png"]}
+  PASS 浏览器无 JS 异常
+
+================ 多 Tab 验收汇总 ================
+PASS  左右分栏、左栏结构、关于按钮与文本清理
+PASS  三色配色、描边、阴影与极简 Tab
+PASS  混合类型按音频/视频/图片分 Tab，非法 .txt 被拦截
+PASS  音频/图片批次独立并发，Tab 状态圆点正确
+PASS  图片 Tab 总进度 100%，完成后自动下载且尺寸正确
+PASS  音频 Tab 总进度 100%，输出信息与自动下载正确
+PASS  视频 Tab 独立完成音轨提取并自动下载
+PASS  同一 Tab 内 PNG 正常转换并自动下载、BMP 类型错误被拦截
+PASS  拖放多个文件进入同一 Tab
+PASS  浏览器无 JS 异常
+
+10/10 checks passed

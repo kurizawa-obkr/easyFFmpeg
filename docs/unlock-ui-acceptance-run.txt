@@ -1,0 +1,8 @@
+  PASS NCM 上传后默认 Stream Copy 模式: {"mode":"copy"}
+  PASS 解密转换模式显示有损警告: {"format":"mp3"}
+  PASS 解密转换模式显示有损转无损警告: {"format":"wav"}
+  PASS APE 上传后可转换且不显示有损警告
+  PASS 视频音轨提取支持 copy/convert 且显示警告
+  PASS 浏览器无 JS 异常
+
+6/6 UI checks passed

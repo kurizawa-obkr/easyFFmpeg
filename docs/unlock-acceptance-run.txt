@@ -1,0 +1,44 @@
+
+[1] NCM 解密：默认 Stream Copy、标签/封面与 MD5
+  PASS
+  {"codec":"mp3","cover":"png","outputName":"unlock-tone.mp3"}
+
+[2] QMC v1 / v2 解密与 Stream Copy
+  PASS
+  {"qmc1":"mp3","qmc2":"flac"}
+
+[3] KGM / KWM / .kgm.flac 双后缀与输出基名
+  PASS
+  {"preview":"unlock-tone.mp3","outputName":"unlock-tone.mp3"}
+
+[4] 解密后一键转换格式
+  PASS
+  {"codec":"flac","sourceGone":true}
+
+[5] 有损转换警告（音频转换 / 解密转换 / 音轨提取）
+  PASS
+  {"mp3":{"mp3":"警告：有损 → 有损，会再次压缩，音质会进一步下降。","wav":"警告：有损 → 无损，无损封装不会恢复已经丢失的音质。","flac":"警告：有损 → 无损，无损封装不会恢复已经丢失的音质。","m4a":"警告：有损 → 有损，会再次压缩，音质会进一步下降。","alac":"警告：有损 → 无损，无损封装不会恢复已经丢失的音质。"},"video":{"mp3":"警告：有损 → 有损，会再次压缩，音质会进一步下降。","wav":"警告：有损 → 无损，无损封装不会恢复已经丢失的音质。","flac":"警告：有损 → 无损，无损封装不会恢复已经丢失的音质。","m4a":"警告：有损 → 有损，会再次压缩，音质会进一步下降。","alac":"警告：有损 → 无损，无损封装不会恢复已经丢失的音质。"}}
+
+[6] 视频音轨提取的 Copy / Convert 模式
+  PASS
+  {"copy":"aac","convert":"mp3","noCopyFallback":"aac"}
+
+[7] APE 解码到 FLAC / PCM 一致性
+  PASS
+  {"codec":"flac","duration":60.48,"pcm":"match"}
+
+[8] MusicKey health 与普通文件隔离
+  PASS
+  {"musicKey":"bundled","normalIsolated":true}
+
+================ 加密音频 / APE 验收汇总 ================
+PASS NCM 解密：默认 Stream Copy、标签/封面与 MD5
+PASS QMC v1 / v2 解密与 Stream Copy
+PASS KGM / KWM / .kgm.flac 双后缀与输出基名
+PASS 解密后一键转换格式
+PASS 有损转换警告（音频转换 / 解密转换 / 音轨提取）
+PASS 视频音轨提取的 Copy / Convert 模式
+PASS APE 解码到 FLAC / PCM 一致性
+PASS MusicKey health 与普通文件隔离
+
+8/8 checks passed

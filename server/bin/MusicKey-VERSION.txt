@@ -1,0 +1,10 @@
+﻿MusicKey CLI
+============
+Version: 1.0.0
+Project: https://github.com/Xiaowu-0916/music-key
+Release: https://github.com/Xiaowu-0916/music-key/releases/tag/v1.0.0
+Asset:   MusicKey-CLI.exe
+SHA256:  b2fe45aa84c4e773f0ffb91cf68550477d30f1fbf4322b381875edccb5964979
+License: MIT (see MusicKey-LICENSE.txt)
+
+Used only for local decryption of NCM / QMC / KGM / KWM files.

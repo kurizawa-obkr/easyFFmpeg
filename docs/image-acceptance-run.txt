@@ -1,0 +1,75 @@
+测试服务 http://127.0.0.1:8790 → ok；操作：audio.convert, audio.extract, audio.unlock, image.convert, image.upscale
+
+[1/14] PNG → JPEG（quality 90，有损体积下降）
+  PASS
+  {"sourceBytes":447408,"outputBytes":111118,"ratio":0.248,"codec":"mjpeg","size":"1024x768","outputName":"image-photo.jpg"}
+
+[2/14] JPEG → WebP（quality 85）
+  PASS
+  {"codec":"webp","format":"webp_pipe","size":"1024x768","bytes":53142}
+
+[3/14] PNG（含 Alpha）→ PNG 且保留透明通道
+  PASS
+  {"pixFmt":"rgba","size":"320x240","bytes":916}
+
+[4/14] PNG → BMP
+  PASS
+  {"codec":"bmp","format":"bmp_pipe","bytes":2359350,"outputName":"image-photo.bmp"}
+
+[5/14] waifu2x 2× 放大：512×512 → 1024×1024
+  PASS
+  {"input":"512x512","output":"1024x1024","bytes":268064,"indeterminate":true,"runningMessage":"AI 推理中，可能需要数十秒…"}
+
+[6/14] waifu2x scale=1 + noise=2：只降噪、尺寸不变
+  PASS
+  {"scale":1,"noise":2,"size":"512x512","bytes":80820}
+
+[7/14] waifu2x 输出 WebP：扩展名/编码均为 webp，且体积更小
+  PASS
+  {"codec":"webp","format":"webp_pipe","webpBytes":158042,"pngBytes":268064,"outputName":"image-upscale.webp"}
+
+[11/14] waifu2x 自定义尺寸：只填宽度时等比缩放
+  PASS
+  {"requested":"700x(auto)","output":"700x700","bytes":121465}
+
+[12/14] waifu2x 自定义尺寸：宽高都填时不等比缩放
+  PASS
+  {"requested":"700x400","output":"700x400","bytes":67147}
+
+[13/14] waifu2x 输出 JPEG：质量默认 99，质量影响文件体积
+  PASS
+  {"defaultQuality":99,"codec":"mjpeg","quality99Bytes":85029,"quality10Bytes":27394,"outputName":"image-upscale.jpg"}
+
+[14/14] waifu2x 自定义尺寸小于源图：1× + 缩放到目标尺寸
+  PASS
+  {"source":"1024x768","requested":"400x300","aiScale":"1","output":"400x300","bytes":99417}
+
+[10/14] 非法参数 400 + argv 数组/无 shell 审计
+  PASS
+  {"resizeError":"缩放尺寸格式错误，示例：1920x1080 或 1920x","shellLikeError":"缩放尺寸格式错误，示例：1920x1080 或 1920x","scaleError":"参数「放大倍数」的值“3”不受支持，可选值：1×（仅降噪）、2×、4×、8×、16×、32×、自定义尺寸…","emptyCustomError":"自定义尺寸至少填写宽度或高度","badWidthError":"宽度必须是正整数","tooLargeError":"目标尺寸超过 waifu2x 的 32× 上限（源图 512×512，最大 16384×16384）","spawn":"spawn(binary, args, { shell: false default })"}
+
+[9/14] 扩展性回归：临时 image.rotate 自动出现，前端 0 改动
+  PASS
+  {"operation":"image.rotate","category":"image","output":"768x1024","clientHashes":{"App.tsx":"6ce2dca96e907fe7c706e0679eab2e981d2daa17d974b74cdd3c1d43ffa0e026","api.ts":"156c44ffe0141f87aaf43f611f34df6ff8964a36781a81307faf4ce9aeee87bb","types.ts":"367b0cab3089b49d33ec9ca8ec14ef98b23aaf35e073ab4150df502161d836d0"},"frontendChanges":0}
+
+[8/14] 二进制缺失降级：image.upscale unavailable，不影响音频/图片转换
+  PASS
+  {"waifu2xAvailable":false,"reason":"未检测到 waifu2x-ncnn-vulkan。请将发行版放到 server/bin/（含 models-* 目录），或加入系统 PATH。","imageConvertAvailable":true,"audioOperations":["audio.convert","audio.extract"],"restored":true}
+
+================ 图片验收汇总 ================
+# 1 PASS  PNG → JPEG（quality 90，有损体积下降）
+# 2 PASS  JPEG → WebP（quality 85）
+# 3 PASS  PNG（含 Alpha）→ PNG 且保留透明通道
+# 4 PASS  PNG → BMP
+# 5 PASS  waifu2x 2× 放大：512×512 → 1024×1024
+# 6 PASS  waifu2x scale=1 + noise=2：只降噪、尺寸不变
+# 7 PASS  waifu2x 输出 WebP：扩展名/编码均为 webp，且体积更小
+#11 PASS  waifu2x 自定义尺寸：只填宽度时等比缩放
+#12 PASS  waifu2x 自定义尺寸：宽高都填时不等比缩放
+#13 PASS  waifu2x 输出 JPEG：质量默认 99，质量影响文件体积
+#14 PASS  waifu2x 自定义尺寸小于源图：1× + 缩放到目标尺寸
+#10 PASS  非法参数 400 + argv 数组/无 shell 审计
+# 9 PASS  扩展性回归：临时 image.rotate 自动出现，前端 0 改动
+# 8 PASS  二进制缺失降级：image.upscale unavailable，不影响音频/图片转换
+
+14/14 checks passed

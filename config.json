@@ -1,0 +1,44 @@
+{
+  "debug": true,
+  "lastOptions": {
+    "audio": {
+      "operationId": "audio.convert",
+      "outputNameTemplate": "%album artist% - %title%",
+      "values": {
+        "format": "alac",
+        "sampleRate": "auto",
+        "channels": "auto",
+        "mp3Mode": "cbr",
+        "mp3Bitrate": "192k",
+        "mp3Quality": 2,
+        "bitDepth": "auto",
+        "aacBitrate": "192k"
+      }
+    },
+    "video": {
+      "operationId": "audio.extract",
+      "outputNameTemplate": "%album artist% - %title%",
+      "values": {
+        "mode": "copy",
+        "container": "m4a",
+        "format": "m4a"
+      }
+    },
+    "image": {
+      "operationId": "image.upscale",
+      "outputNameTemplate": "%album artist% - %title%",
+      "values": {
+        "trimWhiteBorder": false,
+        "scale": "custom",
+        "customWidth": "8192",
+        "customHeight": " ",
+        "noise": "3",
+        "model": "models-upconv_7_anime_style_art_rgb",
+        "outputFormat": "png",
+        "quality": 100,
+        "tta": false,
+        "cpuFallback": false
+      }
+    }
+  }
+}

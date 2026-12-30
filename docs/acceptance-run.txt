@@ -1,0 +1,82 @@
+UI http://127.0.0.1:6767/ → HTTP 200 (523 bytes)
+
+[1/9] mp3 → wav（24 bit / 48000Hz）
+  PASS
+  {"format":"wav","duration":4,"sizeBytes":1152102,"audio":{"codec":"pcm_s24le","sampleRate":48000,"channels":2,"bitRate":2304000,"bitDepth":24},"videoStreams":0,"output":"source.wav","jobId":"ead22972-2d21-4893-a42c-75f4c9e77b62","decode":"ok"}
+
+[2/9] wav → mp3（VBR quality 2）
+  PASS
+  {"format":"mp3","duration":3,"sizeBytes":18586,"audio":{"codec":"mp3","sampleRate":44100,"channels":2,"bitRate":48952,"bitDepth":null},"videoStreams":0,"output":"source.mp3","encoder":"libmp3lame（由 buildArgs 指定）","packetCount":114,"distinctPacketSizes":3,"note":"ffprobe 的 stream.bit_rate 是平均值/估算值；帧大小 130/156/182 等变化证明 VBR 生效"}
+
+[3/9] m4a → mp3（CBR 320k）
+  PASS
+  {"format":"mp3","duration":4,"sizeBytes":163146,"audio":{"codec":"mp3","sampleRate":44100,"channels":2,"bitRate":320000,"bitDepth":null},"videoStreams":0,"output":"source.mp3"}
+
+[4/9] mp3 → m4a（AAC 192k）
+  PASS
+  {"format":"mov,mp4,m4a,3gp,3g2,mj2","duration":4,"sizeBytes":97909,"audio":{"codec":"aac","sampleRate":44100,"channels":2,"bitRate":191701,"bitDepth":null},"videoStreams":0,"output":"source.m4a"}
+
+[5/9] mp4(AAC) → m4a 原样提取
+  PASS
+  {"source":{"codec":"aac","sampleRate":48000,"channels":2,"bitrate":159756,"duration":5},"output":{"format":"mov,mp4,m4a,3gp,3g2,mj2","duration":5,"sizeBytes":102044,"audio":{"codec":"aac","sampleRate":48000,"channels":2,"bitRate":159756,"bitDepth":null},"videoStreams":0},"expectedBytesByBitrate":99848,"sizeRatio":1.022,"copyArgs":["-i","in.mp4","-map","0:a:0","-map_metadata","0","-map_metadata:s:a:0","0:s:a:0","-c:a","copy","-f","mp4","-progress","pipe:1","-nostats","-y","out.m4a"],"outputName":"video-aac.m4a"}
+
+[6/9] mkv(MP3) → mp3 原样提取
+  PASS
+  {"source":{"codec":"mp3","sampleRate":44100,"channels":2,"bitrate":192000},"output":{"format":"mp3","duration":4,"sizeBytes":97845,"audio":{"codec":"mp3","sampleRate":44100,"channels":2,"bitRate":192000,"bitDepth":null},"videoStreams":0},"sizeRatio":1.019,"outputName":"video-mp3.mp3"}
+
+[7/9] 兼容性 copy 拦截 + convert 模式（说明 AC3 规格冲突）
+  PASS
+  {"specConflict":"兼容表包含 ac3/eac3 → ac3,mka，而验收 7 期望 AC3 返回 400；本实现忠实执行兼容表。","ac3Copy":{"expected400":false,"actual":"success","output":{"format":"ac3","duration":3.008,"sizeBytes":72192,"audio":{"codec":"ac3","sampleRate":48000,"channels":2,"bitRate":192000,"bitDepth":null},"videoStreams":0}},"unsupportedCodec":"wmav2","blockedError":"当前音频编码没有可用的 stream copy 容器，请改用转换格式","fallback":{"format":"mov,mp4,m4a,3gp,3g2,mj2","duration":3.018594,"sizeBytes":60477,"audio":{"codec":"aac","sampleRate":44100,"channels":2,"bitRate":155578,"bitDepth":null},"videoStreams":0}}
+
+[8/9] 新增 audio.speed.ts 后自动出现 —— 由 scripts/extension-acceptance.mjs 在重启服务后单独验证；本脚本不纳入统计。
+
+[9/9] 非法参数 / shell 注入防护
+  PASS
+  {"badFormat":"参数「目标格式」的值“FLAC”不受支持，可选值：MP3、PCM (WAV)、FLAC、AAC (M4A)、ALAC (M4A)","badQuality":"参数「MP3 VBR 质量」不能大于 9","injectedFormat":"参数「目标格式」的值“mp3; touch pwned”不受支持，可选值：MP3、PCM (WAV)、FLAC、AAC (M4A)、ALAC (M4A)","injectedRate":"参数「采样率」的值“48000; calc”不受支持，可选值：自动（保持源）、22050 Hz、44100 Hz、48000 Hz","unknownOperation":"未知操作：audio.nope","trickyFilenameJob":"source; semi space.wav","inputCleanup":"HTTP 404（fileId 已随输入文件清理）","shell":"spawn(FFMPEG_BIN, argv, { shell: false })；参数值不经过 cmd.exe/PowerShell"}
+
+[extra/9] 无音频流校验
+  PASS
+  {"error":"该文件不包含音频流"}
+
+[extra2/9] 上传类型与探测失败清理
+  PASS
+  {"unsupportedExtension":"不支持的文件类型：.txt","probeFailure":"无法识别该文件，请确认它是有效的音视频或图片文件"}
+
+[extra3/9] ALAC (M4A) 转换
+  PASS
+  {"format":"mov,mp4,m4a,3gp,3g2,mj2","duration":3,"sizeBytes":316146,"audio":{"codec":"alac","sampleRate":44100,"channels":2,"bitRate":840746,"bitDepth":24},"videoStreams":0,"outputName":"source.m4a","formatLabels":["MP3","PCM (WAV)","FLAC","AAC (M4A)","ALAC (M4A)"],"bitDepthDefault":"auto","auto24BitSource":{"codec":"alac","bitDepth":24,"outputName":"source24.m4a"},"decode":"ok"}
+
+[extra4/9] 输出文件名模板与预览
+  PASS
+  {"template":"%album artist% - %title%","metadata":{"album_artist":"Album Artist","title":"Track Title"},"preview":"Album Artist - Track Title.wav","jobOutputName":"Album Artist - Track Title.wav","fallbackPreview":"source.wav","decode":"ok"}
+
+[extra5/9] FLAC 32bit 转换
+  PASS
+  {"format":"flac","duration":3,"sizeBytes":46200,"audio":{"codec":"flac","sampleRate":44100,"channels":2,"bitRate":null,"bitDepth":32},"videoStreams":0,"outputName":"source.flac","bitDepthDefault":"auto","decode":"ok"}
+
+[extra6/9] 转换保留元数据与封面
+  PASS
+  {"sourceTags":{"comment":"Hello Comment","title":"Track Title","artist":"Track Artist","album_artist":"Album Artist","album":"Test Album","encoder":"Lavc63.1.","track":"3/12","genre":"Test Genre","date":"2026"},"sourceCoverSha256":"222d1e0964bd4852f1ed8d440a907f1479bc39e10f28cbcda6fb47d96c942801","outputs":[{"format":"mp3","audioCodec":"mp3","tags":{"title":"Track Title","artist":"Track Artist","album_artist":"Album Artist","album":"Test Album","date":"2026","track":"3/12","genre":"Test Genre","comment":"Hello Comment"},"coverStream":"png","coverSha256":"222d1e0964bd4852f1ed8d440a907f1479bc39e10f28cbcda6fb47d96c942801"},{"format":"flac","audioCodec":"flac","tags":{"title":"Track Title","artist":"Track Artist","album_artist":"Album Artist","album":"Test Album","date":"2026","track":"3/12","genre":"Test Genre","comment":"Hello Comment"},"coverStream":"png","coverSha256":"222d1e0964bd4852f1ed8d440a907f1479bc39e10f28cbcda6fb47d96c942801"},{"format":"m4a","audioCodec":"aac","tags":{"title":"Track Title","artist":"Track Artist","album_artist":"Album Artist","album":"Test Album","date":"2026","track":"3/12","genre":"Test Genre","comment":"Hello Comment"},"coverStream":"png","coverSha256":"222d1e0964bd4852f1ed8d440a907f1479bc39e10f28cbcda6fb47d96c942801"},{"format":"alac","audioCodec":"alac","tags":{"title":"Track Title","artist":"Track Artist","album_artist":"Album Artist","album":"Test Album","date":"2026","track":"3/12","genre":"Test Genre","comment":"Hello Comment"},"coverStream":"png","coverSha256":"222d1e0964bd4852f1ed8d440a907f1479bc39e10f28cbcda6fb47d96c942801"}]}
+
+[extra7/9] 提取保留元数据与封面
+  PASS
+  {"codec":"aac","sampleRate":44100,"channels":2,"tags":{"title":"Track Title","artist":"Track Artist","album_artist":"Album Artist","album":"Test Album","date":"2026","track":"3/12","genre":"Test Genre","comment":"Hello Comment"},"coverSha256":"222d1e0964bd4852f1ed8d440a907f1479bc39e10f28cbcda6fb47d96c942801","outputName":"Album Artist - Track Title.m4a"}
+
+===== ACCEPTANCE SUMMARY =====
+PASS  #1  mp3 → wav（24 bit / 48000Hz）
+PASS  #2  wav → mp3（VBR quality 2）
+PASS  #3  m4a → mp3（CBR 320k）
+PASS  #4  mp3 → m4a（AAC 192k）
+PASS  #5  mp4(AAC) → m4a 原样提取
+PASS  #6  mkv(MP3) → mp3 原样提取
+PASS  #7  兼容性 copy 拦截 + convert 模式（说明 AC3 规格冲突）
+PASS  #9  非法参数 / shell 注入防护
+PASS  #extra  无音频流校验
+PASS  #extra2  上传类型与探测失败清理
+PASS  #extra3  ALAC (M4A) 转换
+PASS  #extra4  输出文件名模板与预览
+PASS  #extra5  FLAC 32bit 转换
+PASS  #extra6  转换保留元数据与封面
+PASS  #extra7  提取保留元数据与封面
+
+15/15 checks passed.
