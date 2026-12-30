@@ -35,6 +35,7 @@ import {
   renderOutputName,
 } from './output-name.js';
 import { ProbeError, probeMedia } from './probe.js';
+import { purgeTmpDir, resolveTmpDir, sweepTmpDir } from './tmp-store.js';
 import type { MediaInfo, Operation } from './types.js';
 import { normalizeParams, resolveOperation } from './validation.js';
 import { waifu2xStatus } from './waifu2x.js';
@@ -43,12 +44,18 @@ import { trimWhiteBorder } from './white-border.js';
 const PORT = Number(process.env.PORT ?? 6767);
 const HOST = process.env.HOST ?? '127.0.0.1';
 // src/ 与编译后的 dist/ 都在 server/ 下一层，据此定位 server/tmp，
-// 不依赖用户从哪个目录启动 node。
+// 不依赖用户从哪个目录启动 node。验收/调试可用 EASYFFMPEG_TMP_DIR 隔离临时目录。
 const SERVER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const TMP_DIR = path.resolve(SERVER_ROOT, 'tmp');
+const TMP_DIR = resolveTmpDir(SERVER_ROOT);
 const CLIENT_DIST = path.resolve(SERVER_ROOT, '..', 'client', 'dist');
 const MAX_UPLOAD_BYTES = 512 * 1024 * 1024;
 const MAX_OUTPUT_NAME_TEMPLATE_LENGTH = 200;
+/** 已上传但未处理文件的保留时长；超过后由定时器清理。 */
+const UPLOAD_TTL_MS = 2 * 60 * 60 * 1000;
+/** 重启/异常退出遗留的孤儿临时条目最长存活时间。 */
+const ORPHAN_MAX_AGE_MS = 60 * 60 * 1000;
+/** 上传 TTL 与孤儿扫描的检查间隔。 */
+const TMP_CLEANUP_INTERVAL_MS = 10 * 60 * 1000;
 
 interface FileRecord {
   id: string;
@@ -142,6 +149,10 @@ function parseOutputNameTemplate(
     };
   }
   return { ok: true, value: raw };
+}
+
+function formatMiB(bytes: number): string {
+  return `${(bytes / 1024 / 1024).toFixed(1)} MiB`;
 }
 
 /** 删除临时文件，忽略不存在的错误。 */
@@ -240,6 +251,40 @@ export async function startServer(): Promise<void> {
       await unlinkQuietly(record.inputPath);
     },
   });
+
+  /** 删除超过 UPLOAD_TTL_MS 且没有活动作业的已上传文件。 */
+  const cleanupExpiredUploads = async (): Promise<void> => {
+    const deadline = Date.now() - UPLOAD_TTL_MS;
+    for (const [fileId, record] of files) {
+      if (record.createdAt > deadline) continue;
+      if (jobs.hasActiveJobsForFile(fileId)) continue;
+      files.delete(fileId);
+      await unlinkQuietly(record.inputPath);
+    }
+  };
+
+  /** 删除重启/异常退出遗留的孤儿临时条目（含 MusicKey 工作目录等子目录）。 */
+  const sweepOrphanTmpEntries = async (): Promise<void> => {
+    const keep = jobs.getActivePaths();
+    for (const record of files.values()) keep.add(path.resolve(record.inputPath));
+    const result = await sweepTmpDir({ dir: TMP_DIR, maxAgeMs: ORPHAN_MAX_AGE_MS, keep });
+    if (result.deletedEntries > 0 || result.failed > 0) {
+      console.log(
+        `[server] 临时目录清理：删除 ${result.deletedEntries} 项，释放 ${formatMiB(result.deletedBytes)}，失败 ${result.failed}`,
+      );
+    }
+  };
+
+  // 上传 TTL 与孤儿扫描共用定时器；unref 避免阻止进程退出。
+  const tmpCleanupTimer = setInterval(() => {
+    void (async () => {
+      await cleanupExpiredUploads();
+      await sweepOrphanTmpEntries();
+    })().catch((error) => {
+      console.error('[server] 临时目录定时清理失败:', error);
+    });
+  }, TMP_CLEANUP_INTERVAL_MS);
+  tmpCleanupTimer.unref();
 
   const app = express();
   app.disable('x-powered-by');
@@ -869,25 +914,38 @@ export async function startServer(): Promise<void> {
 
   await new Promise<void>((resolve, reject) => {
     const server = app.listen(PORT, HOST, () => {
-      console.log(`[server] http://${HOST}:${PORT}`);
-      console.log(`[server] 已注册 ${operations.length} 个操作：${operations.map((op) => op.id).join(', ')}`);
-      console.log(`[server] ffmpeg: ${FFMPEG_BINARY.path} (${FFMPEG_BINARY.source})`);
-      console.log(`[server] ffprobe: ${FFPROBE_BINARY.path} (${FFPROBE_BINARY.source})`);
-      const waifu2x = waifu2xStatus();
-      console.log(
-        `[server] waifu2x: ${waifu2x.available ? waifu2x.binary : '不可用'} (${waifu2x.source})`,
-      );
-      if (!waifu2x.available) console.log(`[server] waifu2x 原因：${waifu2x.reason}`);
-      const musicKey = musicKeyStatus();
-      console.log(
-        `[server] MusicKey: ${musicKey.available ? musicKey.path : '不可用'} (${musicKey.source})`,
-      );
-      if (!musicKey.available) {
-        console.log(`[server] MusicKey 原因：${MUSICKEY_UNAVAILABLE_REASON}`);
-      }
-      console.log(`[server] 临时目录：${TMP_DIR}`);
-      console.log(`[server] 配置文件：${CONFIG_PATH} (debug=${getConfig().debug})`);
-      resolve();
+      void (async () => {
+        // 端口绑定成功才清空：避免端口冲突的新进程删掉旧实例正在使用的文件。
+        try {
+          const purged = await purgeTmpDir(TMP_DIR);
+          if (purged.deletedEntries > 0 || purged.failed > 0) {
+            console.log(
+              `[server] 启动清理临时目录：删除 ${purged.deletedEntries} 项，释放 ${formatMiB(purged.deletedBytes)}，失败 ${purged.failed}`,
+            );
+          }
+        } catch (error) {
+          console.error('[server] 启动清理临时目录失败:', error);
+        }
+        console.log(`[server] http://${HOST}:${PORT}`);
+        console.log(`[server] 已注册 ${operations.length} 个操作：${operations.map((op) => op.id).join(', ')}`);
+        console.log(`[server] ffmpeg: ${FFMPEG_BINARY.path} (${FFMPEG_BINARY.source})`);
+        console.log(`[server] ffprobe: ${FFPROBE_BINARY.path} (${FFPROBE_BINARY.source})`);
+        const waifu2x = waifu2xStatus();
+        console.log(
+          `[server] waifu2x: ${waifu2x.available ? waifu2x.binary : '不可用'} (${waifu2x.source})`,
+        );
+        if (!waifu2x.available) console.log(`[server] waifu2x 原因：${waifu2x.reason}`);
+        const musicKey = musicKeyStatus();
+        console.log(
+          `[server] MusicKey: ${musicKey.available ? musicKey.path : '不可用'} (${musicKey.source})`,
+        );
+        if (!musicKey.available) {
+          console.log(`[server] MusicKey 原因：${MUSICKEY_UNAVAILABLE_REASON}`);
+        }
+        console.log(`[server] 临时目录：${TMP_DIR}`);
+        console.log(`[server] 配置文件：${CONFIG_PATH} (debug=${getConfig().debug})`);
+        resolve();
+      })().catch(reject);
     });
     server.on('error', reject);
   });

@@ -8,7 +8,8 @@
 - 修改 `client/src` 或 `server/src` 后必须重新构建：前端用 `npm --workspace client run build`，服务端用 `npm run build`，整体用 `npm run build`。
 - 未经用户明确要求，不启动测试服务器、不运行占用端口的验收脚本；构建通过后由用户刷新页面验证。
 - 执行方式优先最省 token；保持顶栏高度、Logo 和三个分项位置稳定，避免布局跳变。
-- `README.md` 只放使用方法、格式支持、常见问题和许可说明；API、数据结构、验收脚本、内部设计留在本文件。
+- `README.md` 只写用户会用到的部分，别的不要写；开发者内容（API、数据结构、验收脚本、内部设计、维护约定）留在本文件。
+- `server/tmp` 临时文件由服务端自动维护：启动清空上次进程遗留、输出 TTL 30 分钟、孤儿扫描 60 分钟（每 10 分钟）、未处理上传 TTL 2 小时；手工清空用 `npm run clean:tmp`；隔离临时目录用环境变量 `EASYFFMPEG_TMP_DIR`（`scripts/image-acceptance.mjs` 使用 `.test-artifacts/tmp`）；禁止把 `server/tmp` 纳入提交或分发。
 - 项目是本地离线工具，不引入遥测；GitHub 外链只用于作者、项目许可证和开源署名。
 
 ## 界面与顶栏规范

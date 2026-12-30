@@ -21,7 +21,9 @@
     "test:tabs": "node scripts/tabs-acceptance.mjs",
     "test:unlock": "node scripts/unlock-acceptance.mjs",
     "test:unlock-ui": "node scripts/unlock-ui-acceptance.mjs",
-    "test:extension": "node scripts/extension-acceptance.mjs"
+    "test:extension": "node scripts/extension-acceptance.mjs",
+    "test:tmp-cleanup": "node scripts/tmp-cleanup-acceptance.mjs",
+    "clean:tmp": "node scripts/clean-tmp.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

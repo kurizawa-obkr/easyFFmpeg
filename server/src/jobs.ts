@@ -9,6 +9,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { stat, unlink } from 'node:fs/promises';
+import path from 'node:path';
 import type { JobStatus, MediaType, PublicJob } from './types.js';
 import { debugLog } from './config.js';
 import { ProcessError, runProcess } from './runner.js';
@@ -155,6 +156,22 @@ export class JobManager {
       }
     }
     return false;
+  }
+
+  /**
+   * 排队/运行中的作业仍会读写的全部临时路径。
+   * 临时目录清扫据此保护活动文件与中间产物，不依赖 mtime。
+   */
+  getActivePaths(): Set<string> {
+    const paths = new Set<string>();
+    for (const job of this.jobs.values()) {
+      if (job.status !== 'queued' && job.status !== 'running') continue;
+      paths.add(path.resolve(job.inputPath));
+      paths.add(path.resolve(job.outputPath));
+      if (job.cleanupPath) paths.add(path.resolve(job.cleanupPath));
+      if (job.postProcess) paths.add(path.resolve(job.postProcess.intermediatePath));
+    }
+    return paths;
   }
 
   /** 每条 lane 一个消费者；不同媒体类型可并行，同一 lane 内串行。 */

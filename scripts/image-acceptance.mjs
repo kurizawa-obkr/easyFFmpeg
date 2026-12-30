@@ -148,6 +148,8 @@ async function startServer() {
       PORT: String(PORT),
       HOST: '127.0.0.1',
       NO_OPEN: '1',
+      // 验收服务的启动/重启不写入、也不清空正式 server/tmp。
+      EASYFFMPEG_TMP_DIR: path.join(FIXTURES, 'tmp'),
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
